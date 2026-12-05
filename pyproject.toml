@@ -2,9 +2,20 @@
 name = "leases"
 version = "0.1.0"
 description = "Add your description here"
-ubreadme = "README.md"
-email = "oliver.treichel@gmx.de"
+readme = "README.md"
+authors = [{ name = "Oliver Treichel", email = "oliver.treichel@gmx.de" }]
 requires-python = ">=3.14"
 dependencies = [
     "kubernetes>=34.1.0",
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

@@ -1,4 +1,5 @@
 """A simple leader election demonstration using Kubernetes Lease objects."""
+
 import os
 import time
 from datetime import UTC, datetime, timedelta
@@ -6,8 +7,8 @@ from datetime import UTC, datetime, timedelta
 from kubernetes import client, config
 from kubernetes.client.exceptions import ApiException
 
-LEASE_NAME = 'my-lease'
-NAMESPACE = 'default'
+LEASE_NAME = "my-lease"
+NAMESPACE = "default"
 HOLDER_IDENTITY = str(os.getpid())
 
 # the number of seconds until the lease expires
@@ -26,13 +27,15 @@ def get_lease():
 
     # lease does not exist - let's create it
     return api.create_namespaced_lease(
-        namespace=NAMESPACE,
-        body=client.V1Lease(metadata=client.V1ObjectMeta(name=LEASE_NAME))
+        namespace=NAMESPACE, body=client.V1Lease(metadata=client.V1ObjectMeta(name=LEASE_NAME))
     )
 
 
 def update_lease(lease=None):
-    """Update the lease renew time. If the holder has changed, also set the acquire time and increment the lease transition count."""
+    """Update the lease renew time.
+
+    If the holder has changed, also set the acquire time and increment the lease transition count.
+    """
     lease = lease or get_lease()
     now = datetime.now(UTC)
 
@@ -50,16 +53,12 @@ def update_lease(lease=None):
         else:
             lease.spec.lease_transitions = 1
 
-    return api.replace_namespaced_lease(
-        name=LEASE_NAME,
-        namespace=NAMESPACE,
-        body=lease
-    )
+    return api.replace_namespaced_lease(name=LEASE_NAME, namespace=NAMESPACE, body=lease)
 
 
 def sleep_until(ts: datetime):
     """Sleep until the specified timestamp minus the delta in milliseconds."""
-    duration_ms = (ts - datetime.now(UTC))/timedelta(milliseconds=1)
+    duration_ms = (ts - datetime.now(UTC)) / timedelta(milliseconds=1)
     time.sleep(duration_ms / 1000)
 
 
@@ -72,7 +71,7 @@ def acquire_lease():
 
         if expiration > now:
             # lease is still active - wait until it exires
-            print(f'follwing leader {lease.spec.holder_identity}')
+            print(f"follwing leader {lease.spec.holder_identity}")
             sleep_until(expiration)
         else:
             # lease has expired - try to become new leader
@@ -80,11 +79,11 @@ def acquire_lease():
                 return update_lease(lease)
             except ApiException as e:
                 # update failed 409 Conflict errors are expected in this case
-                if e.status != 409 or e.reason != 'Conflict':
+                if e.status != 409 or e.reason != "Conflict":
                     raise e
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     config.load_config()
     api = client.CoordinationV1Api()
 
